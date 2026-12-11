@@ -49,8 +49,13 @@ class Title_Check implements themecheck {
 				);
 			}
 
-			// Look for anything that looks like <svg>...</svg> and exclude it (inline svg's have titles too).
-			$file_content = preg_replace( '/<svg.*>.*<\/svg>/s', '', $file_content );
+			// Skip complete SVG elements while preserving the markup between them.
+			$file_content = preg_replace(
+				'~<svg(?=[\s/>])(?:[^<>"\']|"[^"]*"|\'[^\']*\')*?
+					(?:/>|>(?:[^<]++|(?R)|<(?!/?svg(?=[\s/>])))*</svg\s*>)~ix',
+				'',
+				$file_content
+			) ?? $file_content;
 
 			// Look for <title> and </title> tags.
 			checkcount();
